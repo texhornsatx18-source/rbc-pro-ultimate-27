@@ -111,39 +111,8 @@ button, select { font-family: inherit; }
 #exit-btn, #settings-btn { left: 0; } #settings-btn { left: 88px; }
 .next { right: 0; }
 
-/* CSS pixel player art */
-.player-art::before {
-  content: ""; position: absolute; left: 42px; top: 22px;
-  width: 54px; height: 54px;
-  background: var(--skin, #b57b50);
-  box-shadow:
-    -18px 18px 0 var(--skin, #b57b50),
-    18px 18px 0 var(--skin, #b57b50),
-    0 54px 0 var(--jersey, #a92121),
-    -18px 54px 0 var(--jersey, #a92121),
-    18px 54px 0 var(--jersey, #a92121),
-    -36px 72px 0 var(--jersey, #a92121),
-    36px 72px 0 var(--jersey, #a92121),
-    0 108px 0 var(--jersey, #a92121),
-    -18px 108px 0 var(--jersey, #a92121),
-    18px 108px 0 var(--jersey, #a92121),
-    -36px 126px 0 var(--pants, #eee),
-    36px 126px 0 var(--pants, #eee),
-    -36px 162px 0 var(--pants, #eee),
-    36px 162px 0 var(--pants, #eee),
-    -54px 198px 0 var(--pants, #eee),
-    54px 198px 0 var(--pants, #eee),
-    -54px 234px 0 #111, 54px 234px 0 #111,
-    -18px 234px 0 #111, 18px 234px 0 #111;
-}
-.left-player .player-art { --skin:#b57b50; --jersey:#a72626; --pants:#ece5d4; }
-.right-player .player-art { --skin:#c58a5b; --jersey:#dca627; --pants:#202327; }
-.player-art::after {
-  content:""; position:absolute; left:32px; top:0; width:72px; height:22px;
-  background: var(--helmet, #a72626);
-  box-shadow: 18px 18px 0 var(--helmet, #a72626), -18px 18px 0 var(--helmet, #a72626);
-}
-.right-player .player-art { --helmet:#dca627; }
+.player-art svg { width: 100%; height: 100%; overflow: visible; shape-rendering: crispEdges; }
+.right-player .player-art svg { transform: scaleX(-1); }
 
 .game-screen { background: #124b25; position: relative; }
 #field { width: 100%; height: 100%; display: block; }

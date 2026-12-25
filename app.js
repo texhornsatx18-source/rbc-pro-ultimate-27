@@ -24,6 +24,46 @@ const rightOffense = document.querySelector("#right-offense");
 const leftArt = document.querySelector("#left-art");
 const rightArt = document.querySelector("#right-art");
 
+const playerPixels = [
+  [8,0,7,2,"helmet"], [6,2,10,2,"helmet"], [5,4,2,2,"helmet"],
+  [7,4,2,1,"accent"], [7,5,8,1,"helmet"], [15,4,3,2,"helmet"],
+  [9,6,6,1,"skin"], [9,7,7,2,"skin"], [16,8,2,1,"skin"],
+  [9,7,1,2,"skinShade"], [10,9,6,1,"skinShade"], [9,10,2,2,"skin"],
+  [7,11,3,2,"jerseyShade"], [10,10,6,2,"jersey"], [8,12,8,5,"jersey"],
+  [6,12,2,4,"jersey"], [15,12,2,2,"jerseyShade"], [5,14,3,3,"jersey"],
+  [16,13,3,1,"skin"], [17,14,4,2,"skin"], [20,14,1,1,"skinShade"],
+  [5,16,2,3,"jersey"], [9,15,2,2,"number"], [10,17,6,1,"belt"],
+  [7,18,8,3,"pants"], [7,20,5,2,"pantsShade"], [13,20,4,2,"pants"],
+  [7,22,4,3,"pants"], [14,22,3,3,"pants"], [6,24,2,2,"sock"],
+  [14,25,3,1,"sock"], [4,26,4,2,"shoe"], [7,27,1,2,"shoe"],
+  [14,26,5,2,"shoe"], [18,27,2,1,"shoe"]
+];
+
+function playerPalette(team) {
+  return {
+    helmet: "#17191d",
+    accent: team.colors[0],
+    skin: "#c58a63",
+    skinShade: "#9c684a",
+    jersey: team.colors[0],
+    jerseyShade: team.colors[0],
+    number: "#fff",
+    belt: "#e7e0ce",
+    pants: team.colors[1],
+    pantsShade: team.colors[1],
+    sock: "#eee9da",
+    shoe: "#101114"
+  };
+}
+
+function setupSprite(team, facingRight) {
+  const palette = playerPalette(team);
+  const cells = playerPixels.map(([x, y, width, height, color]) =>
+    `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${palette[color]}"/>`
+  ).join("");
+  return `<svg viewBox="0 0 24 30" role="img" aria-label="${team.name} pixel football player" preserveAspectRatio="none" style="${facingRight ? "transform:scaleX(-1)" : ""}">${cells}</svg>`;
+}
+
 function stars(count) { return "★".repeat(count); }
 function refreshTeams() {
   const left = teams[leftIndex];
@@ -34,11 +74,8 @@ function refreshTeams() {
   leftOffense.textContent = stars(left.offense);
   rightDefense.textContent = stars(right.defense);
   rightOffense.textContent = stars(right.offense);
-  leftArt.style.setProperty("--jersey", left.colors[0]);
-  leftArt.style.setProperty("--pants", left.colors[1]);
-  rightArt.style.setProperty("--jersey", right.colors[0]);
-  rightArt.style.setProperty("--pants", right.colors[1]);
-  rightArt.style.setProperty("--helmet", right.colors[0]);
+  leftArt.innerHTML = setupSprite(left, false);
+  rightArt.innerHTML = setupSprite(right, true);
 }
 
 document.querySelector("#change-team").addEventListener("click", () => {
@@ -139,13 +176,21 @@ function drawField() {
 }
 
 function drawPlayer(p) {
-  const jersey = p.team === 0 ? teams[leftIndex].colors[0] : teams[rightIndex].colors[0];
-  const pants = p.team === 0 ? teams[leftIndex].colors[1] : teams[rightIndex].colors[1];
-  ctx.fillStyle="#111"; ctx.fillRect(p.x-15,p.y+17,30,12);
-  ctx.fillStyle="#b87a52"; ctx.fillRect(p.x-9,p.y-20,18,18);
-  ctx.fillStyle=jersey; ctx.fillRect(p.x-16,p.y-2,32,24);
-  ctx.fillStyle=pants; ctx.fillRect(p.x-13,p.y+20,26,18);
-  ctx.fillStyle="#fff"; ctx.font="bold 10px monospace"; ctx.textAlign="center"; ctx.fillText(p.number,p.x,p.y+13);
+  const palette = playerPalette(p.team === 0 ? teams[leftIndex] : teams[rightIndex]);
+  const cell = 2.5;
+  const spriteWidth = 24 * cell;
+  const spriteHeight = 30 * cell;
+  ctx.save();
+  if (p.team === 1) {
+    ctx.translate(p.x + spriteWidth / 2, 0);
+    ctx.scale(-1, 1);
+    ctx.translate(-p.x - spriteWidth / 2, 0);
+  }
+  playerPixels.forEach(([x, y, width, height, color]) => {
+    ctx.fillStyle = palette[color];
+    ctx.fillRect(p.x - spriteWidth / 2 + x * cell, p.y - spriteHeight / 2 + y * cell, width * cell, height * cell);
+  });
+  ctx.restore();
 }
 
 function drawBall() {
