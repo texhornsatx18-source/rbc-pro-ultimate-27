@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#123f91">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="RBC 27">
+  <link rel="manifest" href="manifest.webmanifest">
+  <title>RBC + Pro Ultimate 27</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="app">
+    <section id="setup" class="screen setup-screen">
+      <header class="banner">
+        <span class="star red">★</span><span class="star white">★</span><span class="star blue">★</span>
+        <h1>EXHIBITION GAME</h1>
+        <span class="star blue">★</span><span class="star white">★</span><span class="star red">★</span>
+      </header>
+
+      <div class="setup-grid">
+        <aside class="side p1-side">
+          <div class="player-label">P1</div>
+          <button id="p1-mode" class="pixel-btn human-btn">HUMAN</button>
+          <button id="change-team" class="pixel-btn">CHANGE<br>TEAM</button>
+          <button id="roster-left" class="pixel-btn dark">ROSTER</button>
+        </aside>
+
+        <div class="matchup">
+          <div class="players-row">
+            <div class="player-card left-player">
+              <div class="player-art" id="left-art"></div>
+              <div class="player-shadow"></div>
+            </div>
+            <div class="center-controls">
+              <div class="uniform-box">
+                <div class="box-title">UNIFORMS</div>
+                <div class="uniform-options">
+                  <button class="uniform-option selected" data-uniform="away"><span>AWAY</span></button>
+                  <button class="uniform-option" data-uniform="home"><span>HOME</span></button>
+                </div>
+              </div>
+              <div class="ball-box">
+                <div class="box-title">BALL 1</div>
+                <div class="football" id="football"></div>
+              </div>
+            </div>
+            <div class="player-card right-player">
+              <div class="player-art" id="right-art"></div>
+              <div class="player-shadow"></div>
+            </div>
+          </div>
+
+          <div class="team-row">
+            <div class="team-block">
+              <h2 id="left-team">SAN FRANCISCO</h2>
+              <p><span>DEFENSE</span><span id="left-defense" class="stars blue-stars">★★★</span></p>
+              <p><span>OFFENSE</span><span id="left-offense" class="stars red-stars">★★★</span></p>
+            </div>
+            <div class="team-block">
+              <h2 id="right-team">GREEN BAY</h2>
+              <p><span>DEFENSE</span><span id="right-defense" class="stars blue-stars">★★★</span></p>
+              <p><span>OFFENSE</span><span id="right-offense" class="stars red-stars">★★★</span></p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="side p2-side">
+          <div class="player-label">P2</div>
+          <button id="p2-mode" class="pixel-btn cpu-btn">CPU</button>
+          <button id="change-team-right" class="pixel-btn">CHANGE<br>TEAM</button>
+          <button id="roster-right" class="pixel-btn dark">ROSTER</button>
+        </aside>
+      </div>
+
+      <footer class="setup-footer">
+        <button id="exit-btn" class="square-btn" aria-label="Exit">×</button>
+        <button id="settings-btn" class="square-btn wrench" aria-label="Settings">↔</button>
+        <button id="start-btn" class="square-btn next" aria-label="Start game">➜</button>
+      </footer>
+    </section>
+
+    <section id="game" class="screen game-screen hidden">
+      <canvas id="field" width="960" height="540"></canvas>
+      <div class="hud">
+        <div class="score team-left"><span id="hud-left-team">SF</span><strong id="left-score">0</strong></div>
+        <div class="clock">
+          <span id="quarter">1ST</span>
+          <strong id="game-clock">5:00</strong>
+        </div>
+        <div class="score team-right"><strong id="right-score">0</strong><span id="hud-right-team">GB</span></div>
+      </div>
+      <div id="play-message" class="play-message hidden"></div>
+      <div class="game-controls">
+        <button id="huddle-btn">Huddle</button>
+        <button id="snap-btn">SNAP</button>
+        <button id="punt-btn">PUNT</button>
+      </div>
+    </section>
+
+    <dialog id="roster-dialog">
+      <div class="dialog-title">ROSTER</div>
+      <div id="roster-content"></div>
+      <button id="close-roster" class="pixel-btn dark">CLOSE</button>
+    </dialog>
+
+    <dialog id="settings-dialog">
+      <div class="dialog-title">GAME SETTINGS</div>
+      <label>Quarters
+        <select id="quarter-length">
+          <option value="300">5 minutes</option>
+          <option value="180">3 minutes</option>
+          <option value="60">1 minute</option>
+        </select>
+      </label>
+      <button id="close-settings" class="pixel-btn dark">CLOSE</button>
+    </dialog>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
