@@ -25,34 +25,64 @@ const leftArt = document.querySelector("#left-art");
 const rightArt = document.querySelector("#right-art");
 
 const playerPixels = [
-  [8,0,7,2,"helmet"], [6,2,10,2,"helmet"], [5,4,2,2,"helmet"],
-  [7,4,2,1,"accent"], [7,5,8,1,"helmet"], [15,4,3,2,"helmet"],
-  [9,6,6,1,"skin"], [9,7,7,2,"skin"], [16,8,2,1,"skin"],
-  [9,7,1,2,"skinShade"], [10,9,6,1,"skinShade"], [9,10,2,2,"skin"],
-  [7,11,3,2,"jerseyShade"], [10,10,6,2,"jersey"], [8,12,8,5,"jersey"],
-  [6,12,2,4,"jersey"], [15,12,2,2,"jerseyShade"], [5,14,3,3,"jersey"],
-  [16,13,3,1,"skin"], [17,14,4,2,"skin"], [20,14,1,1,"skinShade"],
-  [5,16,2,3,"jersey"], [9,15,2,2,"number"], [10,17,6,1,"belt"],
-  [7,18,8,3,"pants"], [7,20,5,2,"pantsShade"], [13,20,4,2,"pants"],
-  [7,22,4,3,"pants"], [14,22,3,3,"pants"], [6,24,2,2,"sock"],
-  [14,25,3,1,"sock"], [4,26,4,2,"shoe"], [7,27,1,2,"shoe"],
-  [14,26,5,2,"shoe"], [18,27,2,1,"shoe"]
+  [8,0,6,2,"helmet"], [6,2,10,2,"helmet"], [5,4,3,2,"helmet"],
+  [8,4,2,1,"accent"], [10,4,6,2,"helmet"], [15,3,4,2,"helmet"],
+  [10,6,6,3,"skin"], [10,9,5,2,"skin"], [15,8,2,1,"skin"],
+  [10,6,1,3,"skinShade"], [15,9,4,1,"facemask"], [14,10,3,1,"facemask"],
+  [6,10,5,3,"jersey"], [10,10,7,3,"jersey"], [5,12,5,4,"jersey"],
+  [10,12,7,6,"jersey"], [15,12,2,3,"jerseyShade"], [7,17,10,2,"jersey"],
+  [9,14,2,2,"number"], [5,15,4,3,"skin"], [7,17,5,3,"skin"],
+  [15,14,3,2,"skin"], [17,15,3,2,"skin"], [18,17,3,2,"skin"],
+  [8,19,8,2,"belt"], [5,20,10,3,"pants"], [5,22,5,2,"pants"],
+  [12,22,5,2,"pants"], [6,24,4,3,"sock"], [14,24,4,3,"sock"],
+  [6,26,4,1,"stripe"], [14,26,4,1,"stripe"], [3,27,7,2,"shoe"],
+  [13,27,8,2,"shoe"]
 ];
 
 function playerPalette(team) {
-  return {
-    helmet: "#17191d",
-    accent: team.colors[0],
-    skin: "#c58a63",
-    skinShade: "#9c684a",
+  const palette = {
+    helmet: team.colors[0],
+    accent: "#fff",
+    skin: "#bd895d",
+    skinShade: "#a67550",
     jersey: team.colors[0],
     jerseyShade: team.colors[0],
+    facemask: "#a7abad",
     number: "#fff",
     belt: "#e7e0ce",
     pants: team.colors[1],
     pantsShade: team.colors[1],
     sock: "#eee9da",
+    stripe: team.colors[0],
     shoe: "#101114"
+  };
+  if (team.abbr === "TX") {
+    Object.assign(palette, {
+      helmet: "#f6f3eb",
+      accent: "#ee5d27",
+      jersey: "#f15c24",
+      jerseyShade: "#ed5120",
+      facemask: "#a7abad",
+      pants: "#f6f3eb",
+      pantsShade: "#d2d0c9",
+      sock: "#f6f3eb",
+      stripe: "#ef5b23"
+    });
+  } else if (team.abbr === "OR") {
+    Object.assign(palette, {
+      helmet: "#12932f",
+      accent: "#d7ddd8",
+      jersey: "#090a0b",
+      jerseyShade: "#090a0b",
+      facemask: "#090a0b",
+      pants: "#15912f",
+      pantsShade: "#15912f",
+      sock: "#090a0b",
+      stripe: "#15912f"
+    });
+  }
+  return {
+    ...palette
   };
 }
 
