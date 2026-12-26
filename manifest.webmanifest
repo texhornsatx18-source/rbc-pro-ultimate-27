@@ -4,8 +4,8 @@
   "description": "A retro exhibition football game",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#123f91",
-  "theme_color": "#123f91",
+  "background_color": "#17386f",
+  "theme_color": "#17386f",
   "orientation": "landscape",
   "icons": [
     {

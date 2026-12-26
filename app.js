@@ -56,7 +56,29 @@ function playerPalette(team) {
     stripe: team.colors[0],
     shoe: "#101114"
   };
-  if (team.abbr === "TX") {
+  if (team.abbr === "SF") {
+    Object.assign(palette, {
+      helmet: "#8a7756",
+      accent: "#ad1d2b",
+      jersey: "#fff",
+      jerseyShade: "#ad1d2b",
+      pants: "#f1eddf",
+      pantsShade: "#bca878",
+      sock: "#f5f1e6",
+      stripe: "#ad1d2b"
+    });
+  } else if (team.abbr === "GB") {
+    Object.assign(palette, {
+      helmet: "#ffb81c",
+      accent: "#183a2e",
+      jersey: "#183a2e",
+      jerseyShade: "#183a2e",
+      pants: "#ffb81c",
+      pantsShade: "#d89c11",
+      sock: "#eee9da",
+      stripe: "#183a2e"
+    });
+  } else if (team.abbr === "TX") {
     Object.assign(palette, {
       helmet: "#f6f3eb",
       accent: "#ee5d27",
