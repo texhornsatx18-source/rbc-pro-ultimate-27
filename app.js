@@ -283,6 +283,12 @@ const setup = document.querySelector("#setup");
 const game = document.querySelector("#game");
 const canvas = document.querySelector("#field");
 const ctx = canvas.getContext("2d");
+const turfTexture = document.createElement("canvas");
+turfTexture.width = 32;
+turfTexture.height = 32;
+const turfTextureContext = turfTexture.getContext("2d");
+turfTextureContext.fillStyle = "rgba(226, 239, 188, .17)";
+[[3,5],[14,3],[24,11],[8,20],[28,27],[18,16]].forEach(([x,y]) => turfTextureContext.fillRect(x,y,2,2));
 let ball = { x: 170, y: 270, vx: 0, vy: 0, carrier: 0 };
 let players = [];
 let keys = {};
@@ -300,39 +306,160 @@ function resizeCanvas() {
 function initPlayers() {
   const w = canvas.getBoundingClientRect().width;
   const h = canvas.getBoundingClientRect().height;
-  players = [
-    { x:w*.22, y:h*.52, vx:0, vy:0, team:0, ai:true, number:10 },
-    { x:w*.31, y:h*.62, vx:0, vy:0, team:0, ai:false, number:22 },
-    { x:w*.31, y:h*.42, vx:0, vy:0, team:0, ai:false, number:81 },
-    { x:w*.78, y:h*.52, vx:0, vy:0, team:1, ai:true, number:12 },
-    { x:w*.69, y:h*.62, vx:0, vy:0, team:1, ai:true, number:44 },
-    { x:w*.69, y:h*.42, vx:0, vy:0, team:1, ai:true, number:88 }
-  ];
-  ball.x = players[1].x;
-  ball.y = players[1].y;
-  ball.carrier = 1;
+  const direction = possession === 0 ? 1 : -1;
+  const lineX = possession === 0 ? w * .4 : w * .6;
+  const centerY = h * .5;
+  const lineGap = Math.max(24, h * .045);
+  const addPlayer = (team, x, y, role, number) => {
+    players.push({ x, y, vx:0, vy:0, team, role, number, ai:role !== "qb" });
+  };
+  players = [];
+
+  for (let i = 0; i < 5; i++) {
+    addPlayer(possession, lineX - direction * 14, centerY + (i - 2) * lineGap, "line", 50 + i);
+  }
+  addPlayer(possession, lineX - direction * 142, centerY, "qb", 12);
+  addPlayer(possession, lineX - direction * 102, centerY + lineGap * 1.7, "back", 22);
+  addPlayer(possession, lineX - direction * 180, h * .27, "receiver", 80);
+  addPlayer(possession, lineX - direction * 164, h * .39, "receiver", 81);
+  addPlayer(possession, lineX - direction * 180, h * .73, "receiver", 84);
+  addPlayer(possession, lineX - direction * 60, centerY - lineGap * 2, "tight-end", 88);
+
+  const defense = 1 - possession;
+  for (let i = 0; i < 4; i++) {
+    addPlayer(defense, lineX + direction * 40, centerY + (i - 1.5) * lineGap, "rush", 90 + i);
+  }
+  for (let i = 0; i < 3; i++) {
+    addPlayer(defense, lineX + direction * 118, centerY + (i - 1) * lineGap * 2, "linebacker", 40 + i);
+  }
+  [0.25, 0.4, 0.6, 0.75].forEach((y, i) => {
+    addPlayer(defense, lineX + direction * 260, h * y, "backfield", 20 + i);
+  });
+
+  ball.carrier = players.findIndex(player => player.team === possession && player.role === "qb");
+  ball.x = players[ball.carrier].x;
+  ball.y = players[ball.carrier].y;
 }
 
 function drawField() {
   const w = canvas.getBoundingClientRect().width;
   const h = canvas.getBoundingClientRect().height;
-  ctx.fillStyle = "#176a32"; ctx.fillRect(0,0,w,h);
-  ctx.fillStyle = "rgba(255,255,255,.09)";
-  for (let x=0;x<w;x+=w/10) ctx.fillRect(x,0,w/20,h);
-  ctx.strokeStyle="rgba(255,255,255,.8)"; ctx.lineWidth=3;
-  ctx.beginPath(); ctx.moveTo(w*.08,0); ctx.lineTo(w*.08,h); ctx.moveTo(w*.92,0); ctx.lineTo(w*.92,h); ctx.stroke();
-  ctx.fillStyle="rgba(255,255,255,.7)";
-  ctx.font="24px monospace";
-  ctx.fillText("10",w*.09,h*.92); ctx.fillText("20",w*.18,h*.92); ctx.fillText("30",w*.29,h*.92);
-  ctx.fillText("30",w*.68,h*.92); ctx.fillText("20",w*.78,h*.92); ctx.fillText("10",w*.87,h*.92);
+  ctx.fillStyle = "#286c2f";
+  ctx.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < 10; i++) {
+    if (i % 2 === 0) {
+      ctx.fillStyle = "rgba(8, 45, 20, .11)";
+      ctx.fillRect(i * w / 10, 0, w / 10, h);
+    }
+  }
+
+  ctx.fillStyle = ctx.createPattern(turfTexture, "repeat");
+  ctx.fillRect(0, 0, w, h);
+
+  const margin = h * .03;
+  ctx.strokeStyle = "rgba(238, 246, 224, .9)";
+  ctx.lineWidth = Math.max(2, h * .005);
+  ctx.beginPath();
+  ctx.moveTo(0, margin); ctx.lineTo(w, margin);
+  ctx.moveTo(0, h - margin); ctx.lineTo(w, h - margin);
+  ctx.stroke();
+
+  for (let i = 0; i <= 10; i++) {
+    const x = i * w / 10;
+    const major = i % 2 === 1;
+    ctx.strokeStyle = major ? "rgba(245, 249, 237, .95)" : "rgba(232, 243, 224, .65)";
+    ctx.lineWidth = major ? Math.max(2, h * .005) : Math.max(1, h * .002);
+    ctx.beginPath(); ctx.moveTo(x, margin); ctx.lineTo(x, h - margin); ctx.stroke();
+  }
+
+  const tickStep = w / 50;
+  ctx.strokeStyle = "rgba(239, 247, 224, .8)";
+  ctx.lineWidth = Math.max(1, h * .0025);
+  for (let x = 0; x <= w; x += tickStep) {
+    ctx.beginPath();
+    ctx.moveTo(x, h * .36); ctx.lineTo(x, h * .39);
+    ctx.moveTo(x, h * .61); ctx.lineTo(x, h * .64);
+    ctx.stroke();
+  }
+
+  ctx.fillStyle = "rgba(239, 247, 224, .95)";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `bold ${Math.max(20, Math.round(h * .105))}px monospace`;
+  const yardLabels = [[.1,"30"],[.3,"40"],[.5,"50"],[.7,"40"],[.9,"30"]];
+  yardLabels.forEach(([x,label]) => {
+    ctx.save(); ctx.translate(w * x, h * .13); ctx.rotate(Math.PI); ctx.fillText(label, 0, 0); ctx.restore();
+    ctx.fillText(label, w * x, h * .86);
+  });
+
+  const direction = possession === 0 ? 1 : -1;
+  const lineX = possession === 0 ? w * .4 : w * .6;
+  const firstDownX = lineX + direction * w * .2;
+  ctx.strokeStyle = "#e5d330";
+  ctx.lineWidth = Math.max(2, h * .004);
+  ctx.beginPath(); ctx.moveTo(firstDownX, margin); ctx.lineTo(firstDownX, h - margin); ctx.stroke();
+  ctx.strokeStyle = "#398bff";
+  ctx.lineWidth = Math.max(2, h * .0045);
+  ctx.beginPath(); ctx.moveTo(lineX, margin); ctx.lineTo(lineX, h - margin); ctx.stroke();
+
+  drawRoute([
+    [lineX - direction * w * .18, h * .31],
+    [lineX + direction * w * .14, h * .31],
+    [lineX + direction * w * .28, h * .17],
+    [lineX + direction * w * .42, h * .17]
+  ], "#55d36a", w, h);
+  drawRoute([
+    [lineX - direction * w * .18, h * .7],
+    [lineX + direction * w * .1, h * .7],
+    [lineX + direction * w * .1, h * .53],
+    [lineX + direction * w * .23, h * .45]
+  ], "#55d36a", w, h);
+  drawRoute([
+    [lineX - direction * w * .16, h * .39],
+    [lineX - direction * w * .06, h * .31],
+    [lineX + direction * w * .02, h * .31]
+  ], "#438dff", w, h);
+}
+
+function drawRoute(points, color, width, height) {
+  ctx.strokeStyle = color;
+  ctx.fillStyle = color;
+  ctx.lineWidth = Math.max(3, height * .006);
+  ctx.lineJoin = "miter";
+  ctx.lineCap = "square";
+  ctx.beginPath();
+  points.forEach(([x,y], index) => index ? ctx.lineTo(x,y) : ctx.moveTo(x,y));
+  ctx.stroke();
+  const [x2,y2] = points[points.length - 1];
+  const [x1,y1] = points[points.length - 2];
+  const angle = Math.atan2(y2-y1, x2-x1);
+  const size = Math.max(9, height * .022);
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - size * Math.cos(angle - .55), y2 - size * Math.sin(angle - .55));
+  ctx.lineTo(x2 - size * Math.cos(angle + .55), y2 - size * Math.sin(angle + .55));
+  ctx.closePath();
+  ctx.fill();
 }
 
 function drawPlayer(p) {
   const palette = playerPalette(selectedTeams[p.team]);
-  const cell = 2.5;
+  const cell = Math.max(1, Math.min(1.6, canvas.getBoundingClientRect().height / 675));
   const spriteWidth = 24 * cell;
   const spriteHeight = 30 * cell;
   ctx.save();
+  if (players[ball.carrier] === p) {
+    ctx.strokeStyle = "#62b7ff";
+    ctx.lineWidth = Math.max(2, cell);
+    ctx.beginPath();
+    ctx.ellipse(p.x, p.y + spriteHeight * .26, spriteWidth * .68, spriteHeight * .27, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#ffd63d";
+    ctx.font = `${Math.max(12, cell * 10)}px monospace`;
+    ctx.textAlign = "center";
+    ctx.fillText("★", p.x, p.y - spriteHeight * .65);
+  }
   if (p.team === 1) {
     ctx.translate(p.x + spriteWidth / 2, 0);
     ctx.scale(-1, 1);
@@ -401,8 +528,6 @@ function resetPlay() {
   snapped=false;
   possession=1-possession;
   initPlayers();
-  if (possession===1) ball.carrier=4;
-  ball.x=players[ball.carrier].x; ball.y=players[ball.carrier].y;
   showMessage(possession===0?"YOUR BALL":"CPU BALL",800);
 }
 
