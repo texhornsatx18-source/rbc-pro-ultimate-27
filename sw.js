@@ -1,5 +1,5 @@
-const CACHE = "rbc27-v3";
-const ASSETS = ["./","./index.html","./styles.css","./app.js","./manifest.webmanifest","./icon.svg"];
+const CACHE = "rbc27-v4";
+const ASSETS = ["./","./index.html","./styles.css","./app.js","./conference-data.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS))));
 self.addEventListener("activate", event => event.waitUntil(
   caches.keys()

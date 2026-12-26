@@ -117,7 +117,17 @@
       </label>
       <button id="close-settings" class="pixel-btn dark">CLOSE</button>
     </dialog>
+
+    <section id="team-picker" class="team-picker hidden" aria-label="Choose a team">
+      <header class="picker-header">
+        <h1 id="picker-title">LEAGUE ROSTERS</h1>
+        <p id="picker-subtitle"></p>
+      </header>
+      <div id="picker-content" class="picker-grid"></div>
+      <button id="picker-back" class="square-btn picker-back" aria-label="Go back">←</button>
+    </section>
   </main>
+  <script src="conference-data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

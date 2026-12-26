@@ -8,8 +8,8 @@ const teams = [
   { name:"OREGON", abbr:"OR", defense:5, offense:5, colors:["#6aa84f","#111"] }
 ];
 
-let leftIndex = 0;
-let rightIndex = 1;
+let selectedTeams = [teams[0], teams[1]];
+let selectionSide = 0;
 let leftMode = "HUMAN";
 let rightMode = "CPU";
 let uniform = "away";
@@ -96,8 +96,7 @@ function setupSprite(team, facingRight) {
 
 function stars(count) { return "★".repeat(count); }
 function refreshTeams() {
-  const left = teams[leftIndex];
-  const right = teams[rightIndex];
+  const [left, right] = selectedTeams;
   leftTeam.textContent = left.name;
   rightTeam.textContent = right.name;
   leftDefense.textContent = stars(left.defense);
@@ -108,15 +107,139 @@ function refreshTeams() {
   rightArt.innerHTML = setupSprite(right, true);
 }
 
-document.querySelector("#change-team").addEventListener("click", () => {
-  leftIndex = (leftIndex + 1) % teams.length;
-  if (leftIndex === rightIndex) leftIndex = (leftIndex + 1) % teams.length;
-  refreshTeams();
+const teamPicker = document.querySelector("#team-picker");
+const pickerTitle = document.querySelector("#picker-title");
+const pickerSubtitle = document.querySelector("#picker-subtitle");
+const pickerContent = document.querySelector("#picker-content");
+let pickerDivision = null;
+let pickerConference = null;
+
+const schoolColors = {
+  "Alabama": ["#9e1b32", "#fff"], "Auburn": ["#0c2340", "#dd550c"],
+  "Florida": ["#0021a5", "#fa4616"], "Georgia": ["#ba0c2f", "#000"],
+  "Oregon": ["#090a0b", "#15912f"], "Oregon State": ["#dc4405", "#000"],
+  "Texas": ["#f15c24", "#f6f3eb"], "Texas A&M": ["#500000", "#fff"],
+  "Texas State": ["#501214", "#d6b46b"], "Texas Tech": ["#cc0000", "#111"],
+  "USC": ["#990000", "#ffc72c"], "UCLA": ["#2d68c4", "#f2a900"],
+  "Michigan": ["#00274c", "#ffcb05"], "Ohio State": ["#bb0000", "#666"],
+  "Notre Dame": ["#0c2340", "#c99700"], "Clemson": ["#f56600", "#522d80"],
+  "LSU": ["#461d7c", "#fdd023"], "Penn State": ["#041e42", "#fff"],
+  "Oklahoma": ["#841617", "#fdf9d8"], "Oklahoma State": ["#ff7300", "#111"],
+  "Washington": ["#4b2e83", "#b7a57a"], "Miami": ["#005030", "#f47321"],
+  "Florida State": ["#782f40", "#ceb888"], "Colorado": ["#000", "#cfb87c"],
+  "Iowa": ["#ffcd00", "#111"], "Wisconsin": ["#c5050c", "#fff"],
+  "Nebraska": ["#e41c38", "#fff"], "Tennessee": ["#ff8200", "#fff"],
+  "Kentucky": ["#0033a0", "#fff"], "Arkansas": ["#9d2235", "#fff"],
+  "Missouri": ["#f1b82d", "#111"], "Vanderbilt": ["#866d4b", "#111"],
+  "Arizona": ["#cc0033", "#003366"], "Arizona State": ["#8c1d40", "#ffc627"],
+  "Kansas": ["#0051ba", "#e8000d"], "Kansas State": ["#512888", "#fff"],
+  "BYU": ["#002e5d", "#fff"], "Baylor": ["#154734", "#ffb81c"],
+  "Boise State": ["#0033a0", "#ef7c00"], "San Diego State": ["#c41230", "#111"],
+  "Air Force": ["#003087", "#8a8d8f"], "Appalachian State": ["#ffcc00", "#111"]
+};
+
+const teamAbbreviations = {
+  "Texas": "TX", "Oregon": "OR", "Texas A&M": "TAMU", "Texas Tech": "TTU",
+  "Florida State": "FSU", "Michigan State": "MSU", "Ohio State": "OSU",
+  "Penn State": "PSU", "Notre Dame": "ND", "North Carolina": "UNC",
+  "NC State": "NCSU", "BYU": "BYU", "UConn": "CONN", "UCF": "UCF",
+  "USC": "USC", "UCLA": "UCLA", "SMU": "SMU", "UTEP": "UTEP",
+  "UTSA": "UTSA", "UL Monroe": "ULM", "Miami (Ohio)": "M-OH"
+};
+
+function initials(name) {
+  const words = name.replace(/\([^)]*\)/g, "").split(/[\s&-]+/).filter(Boolean);
+  return (words.length === 1 ? words[0].slice(0, 4) : words.map(word => word[0]).join("").slice(0, 4)).toUpperCase();
+}
+
+function collegeTeam(name, conference) {
+  return {
+    name: name.toUpperCase(),
+    abbr: teamAbbreviations[name] || initials(name),
+    defense: 3,
+    offense: 3,
+    colors: schoolColors[name] || ["#214f85", "#e8e8e2"],
+    conference
+  };
+}
+
+function renderPicker() {
+  pickerContent.replaceChildren();
+  if (!pickerDivision) {
+    pickerTitle.textContent = "LEAGUE ROSTERS";
+    pickerSubtitle.textContent = `P${selectionSide + 1} • CHOOSE A DIVISION`;
+    pickerContent.className = "picker-grid division-grid";
+    window.CONFERENCE_DATA.forEach((division, index) => {
+      const button = document.createElement("button");
+      button.className = "picker-card division-card";
+      button.dataset.division = index;
+      button.innerHTML = `<span class="picker-logo">${division.name}</span>`;
+      pickerContent.append(button);
+    });
+    return;
+  }
+
+  if (!pickerConference) {
+    pickerTitle.textContent = `${pickerDivision.name} CONFERENCES`;
+    pickerSubtitle.textContent = "SELECT A CONFERENCE";
+    pickerContent.className = "picker-grid conference-grid";
+    pickerDivision.conferences.forEach((conference, index) => {
+      const button = document.createElement("button");
+      button.className = "picker-card conference-card";
+      button.dataset.conference = index;
+      button.innerHTML = `<span class="picker-logo">${conference.badge}</span><span class="picker-name">${conference.name}</span>`;
+      pickerContent.append(button);
+    });
+    return;
+  }
+
+  pickerTitle.textContent = `${pickerConference.name} ROSTERS`;
+  pickerSubtitle.textContent = `SELECT A TEAM FOR P${selectionSide + 1}`;
+  pickerContent.className = "picker-grid team-grid";
+  pickerConference.teams.split("|").forEach(name => {
+    const team = collegeTeam(name, pickerConference.name);
+    const button = document.createElement("button");
+    button.className = "picker-card team-card";
+    button.dataset.team = name;
+    button.innerHTML = `<span class="picker-logo" style="--team-color:${team.colors[0]}">${team.abbr}</span><span class="picker-name">${name}</span>`;
+    pickerContent.append(button);
+  });
+}
+
+function openTeamPicker(side) {
+  selectionSide = side;
+  pickerDivision = null;
+  pickerConference = null;
+  renderPicker();
+  teamPicker.classList.remove("hidden");
+}
+
+document.querySelector("#change-team").addEventListener("click", () => openTeamPicker(0));
+document.querySelector("#change-team-right").addEventListener("click", () => openTeamPicker(1));
+pickerContent.addEventListener("click", event => {
+  const divisionButton = event.target.closest("[data-division]");
+  const conferenceButton = event.target.closest("[data-conference]");
+  const teamButton = event.target.closest("[data-team]");
+  if (divisionButton) {
+    pickerDivision = window.CONFERENCE_DATA[Number(divisionButton.dataset.division)];
+    renderPicker();
+  } else if (conferenceButton) {
+    pickerConference = pickerDivision.conferences[Number(conferenceButton.dataset.conference)];
+    renderPicker();
+  } else if (teamButton) {
+    selectedTeams[selectionSide] = collegeTeam(teamButton.dataset.team, pickerConference.name);
+    refreshTeams();
+    teamPicker.classList.add("hidden");
+  }
 });
-document.querySelector("#change-team-right").addEventListener("click", () => {
-  rightIndex = (rightIndex + 1) % teams.length;
-  if (rightIndex === leftIndex) rightIndex = (rightIndex + 1) % teams.length;
-  refreshTeams();
+document.querySelector("#picker-back").addEventListener("click", () => {
+  if (pickerConference) pickerConference = null;
+  else if (pickerDivision) pickerDivision = null;
+  else {
+    teamPicker.classList.add("hidden");
+    return;
+  }
+  renderPicker();
 });
 document.querySelector("#p1-mode").addEventListener("click", e => {
   leftMode = leftMode === "HUMAN" ? "CPU" : "HUMAN";
@@ -134,14 +257,13 @@ document.querySelectorAll(".uniform-option").forEach(button => button.addEventLi
 
 const rosterDialog = document.querySelector("#roster-dialog");
 const rosterContent = document.querySelector("#roster-content");
-function openRoster(teamIndex) {
-  const team = teams[teamIndex];
+function openRoster(team) {
   const names = ["QB","RB","WR","WR","TE","LT","LG","C","RG","RT"];
   rosterContent.innerHTML = names.map((pos, i) => `<div><b>${pos}</b><br>${team.abbr}${10+i}</div>`).join("");
   rosterDialog.showModal();
 }
-document.querySelector("#roster-left").addEventListener("click", () => openRoster(leftIndex));
-document.querySelector("#roster-right").addEventListener("click", () => openRoster(rightIndex));
+document.querySelector("#roster-left").addEventListener("click", () => openRoster(selectedTeams[0]));
+document.querySelector("#roster-right").addEventListener("click", () => openRoster(selectedTeams[1]));
 document.querySelector("#close-roster").addEventListener("click", () => rosterDialog.close());
 
 const settingsDialog = document.querySelector("#settings-dialog");
@@ -206,7 +328,7 @@ function drawField() {
 }
 
 function drawPlayer(p) {
-  const palette = playerPalette(p.team === 0 ? teams[leftIndex] : teams[rightIndex]);
+  const palette = playerPalette(selectedTeams[p.team]);
   const cell = 2.5;
   const spriteWidth = 24 * cell;
   const spriteHeight = 30 * cell;
@@ -289,8 +411,8 @@ document.querySelector("#start-btn").addEventListener("click", () => {
   seconds=quarterLength;
   resizeCanvas();
   initPlayers();
-  document.querySelector("#hud-left-team").textContent=teams[leftIndex].abbr;
-  document.querySelector("#hud-right-team").textContent=teams[rightIndex].abbr;
+  document.querySelector("#hud-left-team").textContent=selectedTeams[0].abbr;
+  document.querySelector("#hud-right-team").textContent=selectedTeams[1].abbr;
   if (timer) clearInterval(timer);
   timer=setInterval(() => {
     seconds=Math.max(0,seconds-1);

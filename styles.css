@@ -141,6 +141,65 @@ dialog label { display:block; margin-bottom:24px; line-height:2; }
 dialog select { display:block; margin:10px auto 0; padding:10px; }
 #roster-content { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:22px; font-size:11px; line-height:1.6; }
 
+.team-picker {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  background: #123d7e;
+  padding: max(18px, env(safe-area-inset-top)) 6vw max(24px, env(safe-area-inset-bottom));
+}
+.picker-header { text-align: center; flex: 0 0 auto; }
+.picker-header h1 { font-size: clamp(20px, 3vw, 44px); margin: 10px 0; }
+.picker-header p { font-size: clamp(10px, 1.2vw, 16px); margin: 10px 0 24px; }
+.picker-grid {
+  width: min(1100px, 100%);
+  margin: 0 auto;
+  display: grid;
+  gap: clamp(10px, 2vw, 22px);
+  align-content: start;
+  overflow-y: auto;
+  padding: 4px 6px 24px;
+  overscroll-behavior: contain;
+}
+.division-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 8vh; }
+.conference-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.team-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.picker-card {
+  min-width: 0;
+  min-height: clamp(78px, 12vh, 138px);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: #fff;
+  background: #073371;
+  border: 5px solid #fff;
+  border-radius: 7px;
+  box-shadow: 0 6px 0 #858b96, 0 9px 0 #292d32;
+  cursor: pointer;
+}
+.picker-card:active { transform: translateY(5px); box-shadow: 0 1px 0 #858b96, 0 4px 0 #292d32; }
+.picker-logo {
+  width: 100%;
+  min-height: 54px;
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  color: #fff;
+  background: var(--team-color, #073371);
+  font-size: clamp(14px, 2vw, 28px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.division-card .picker-logo { min-height: 92px; font-size: clamp(18px, 2.5vw, 34px); }
+.conference-card .picker-logo { min-height: 72px; font-size: clamp(13px, 1.7vw, 24px); }
+.picker-name { font-size: clamp(8px, .85vw, 12px); line-height: 1.4; text-align: center; }
+.picker-back { left: 24px; bottom: max(18px, env(safe-area-inset-bottom)); z-index: 2; }
+
 @media (max-width: 900px), (orientation: portrait) {
   .setup-screen { padding-inline: 2vw; }
   .banner { height: 9%; gap: 4px; }
@@ -165,4 +224,15 @@ dialog select { display:block; margin:10px auto 0; padding:10px; }
   .score { padding:0 8px; gap:6px; }
   .score strong { font-size:18px; }
   .clock strong { font-size:14px; }
+  .team-picker { padding-inline: 3vw; }
+  .picker-header h1 { font-size: clamp(16px, 4vw, 26px); }
+  .picker-header p { margin-bottom: 14px; }
+  .conference-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .picker-card { min-height: 72px; border-width: 3px; }
+  .picker-logo { min-height: 40px; font-size: 12px; }
+  .conference-card .picker-logo { min-height: 48px; }
+  .division-card .picker-logo { min-height: 70px; font-size: 19px; }
+  .picker-name { font-size: 7px; }
+  .picker-back { width: 52px; height: 52px; left: 12px; bottom: 12px; }
 }
