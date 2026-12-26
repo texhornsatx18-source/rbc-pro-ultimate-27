@@ -25,18 +25,21 @@ const leftArt = document.querySelector("#left-art");
 const rightArt = document.querySelector("#right-art");
 
 const playerPixels = [
-  [8,0,6,2,"helmet"], [6,2,10,2,"helmet"], [5,4,3,2,"helmet"],
-  [8,4,2,1,"accent"], [10,4,6,2,"helmet"], [15,3,4,2,"helmet"],
-  [10,6,6,3,"skin"], [10,9,5,2,"skin"], [15,8,2,1,"skin"],
-  [10,6,1,3,"skinShade"], [15,9,4,1,"facemask"], [14,10,3,1,"facemask"],
-  [6,10,5,3,"jersey"], [10,10,7,3,"jersey"], [5,12,5,4,"jersey"],
-  [10,12,7,6,"jersey"], [15,12,2,3,"jerseyShade"], [7,17,10,2,"jersey"],
-  [9,14,2,2,"number"], [5,15,4,3,"skin"], [7,17,5,3,"skin"],
-  [15,14,3,2,"skin"], [17,15,3,2,"skin"], [18,17,3,2,"skin"],
-  [8,19,8,2,"belt"], [5,20,10,3,"pants"], [5,22,5,2,"pants"],
-  [12,22,5,2,"pants"], [6,24,4,3,"sock"], [14,24,4,3,"sock"],
-  [6,26,4,1,"stripe"], [14,26,4,1,"stripe"], [3,27,7,2,"shoe"],
-  [13,27,8,2,"shoe"]
+  [10,0,13,3,"helmet"], [7,3,21,4,"helmet"], [9,7,12,2,"helmet"],
+  [13,2,5,2,"accent"],
+  [18,7,8,5,"skin"], [17,9,1,4,"skinShade"], [23,8,1,1,"skinShade"],
+  [25,10,2,1,"skinShade"], [18,11,5,2,"skin"],
+  [7,13,6,5,"jersey"], [5,17,5,4,"skin"], [3,20,6,4,"skinShade"],
+  [7,22,5,3,"skin"],
+  [9,11,17,5,"jersey"], [9,15,16,8,"jersey"], [11,22,13,2,"jerseyShade"],
+  [13,13,3,8,"jerseyShade"], [17,16,2,3,"number"],
+  [23,13,5,5,"jerseyShade"], [26,17,4,5,"skin"], [24,21,5,3,"skinShade"],
+  [10,24,15,2,"belt"],
+  [10,26,8,4,"pants"], [7,29,7,4,"pantsShade"], [5,32,6,2,"pants"],
+  [18,26,8,4,"pants"], [22,29,7,4,"pantsShade"], [24,32,5,2,"pants"],
+  [6,31,1,3,"stripe"], [28,29,1,4,"stripe"],
+  [5,33,6,2,"sock"], [24,33,6,2,"sock"],
+  [2,35,12,2,"shoe"], [22,35,10,2,"shoe"]
 ];
 
 function playerPalette(team) {
@@ -113,7 +116,7 @@ function setupSprite(team, facingRight) {
   const cells = playerPixels.map(([x, y, width, height, color]) =>
     `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${palette[color]}"/>`
   ).join("");
-  return `<svg viewBox="0 0 24 30" role="img" aria-label="${team.name} pixel football player" preserveAspectRatio="none" style="${facingRight ? "transform:scaleX(-1)" : ""}">${cells}</svg>`;
+  return `<svg viewBox="0 0 32 37" role="img" aria-label="${team.name} pixel football player" preserveAspectRatio="none" style="${facingRight ? "transform:scaleX(-1)" : ""}">${cells}</svg>`;
 }
 
 function stars(count) { return "★".repeat(count); }
@@ -468,8 +471,8 @@ function drawRoute(points, color, width, height) {
 function drawPlayer(p) {
   const palette = playerPalette(selectedTeams[p.team]);
   const cell = Math.max(1, Math.min(1.6, canvas.getBoundingClientRect().height / 675));
-  const spriteWidth = 24 * cell;
-  const spriteHeight = 30 * cell;
+  const spriteWidth = 32 * cell;
+  const spriteHeight = 37 * cell;
   ctx.save();
   if (players[ball.carrier] === p) {
     ctx.strokeStyle = "#62b7ff";
