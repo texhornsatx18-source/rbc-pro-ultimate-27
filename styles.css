@@ -120,19 +120,39 @@ button, select { font-family: inherit; }
 .game-screen { background: #124b25; position: relative; }
 #field { width: 100%; height: 100%; display: block; }
 .hud {
-  position: absolute; top: 0; left: 0; right: 0; height: 72px;
-  display: grid; grid-template-columns: 1fr 180px 1fr; align-items: center;
-  background: rgba(10, 20, 60, .88); border-bottom: 5px solid white;
-  font-size: 16px;
+  position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%);
+  width: min(900px, 96vw); height: 78px;
+  display: grid; grid-template-columns: minmax(0, 1fr) 1.05fr minmax(0, 1fr);
+  align-items: stretch; overflow: hidden;
+  background: #080d17; border: 2px solid #55647c; border-radius: 8px;
+  box-shadow: 0 6px 0 rgba(0,0,0,.45); font-size: 12px; z-index: 3;
 }
-.score { display:flex; align-items:center; gap:18px; padding:0 24px; }
-.team-right { justify-content:flex-end; }
-.score strong { font-size:26px; }
-.clock { text-align:center; border-left:3px solid white; border-right:3px solid white; height:100%; display:flex; flex-direction:column; justify-content:center; }
-.clock strong { font-size:20px; margin-top:8px; }
+.score {
+  min-width: 0; display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; padding: 0 14px; background: linear-gradient(105deg, var(--team-primary, #214f85), #101725 88%);
+}
+.team-right { flex-direction: row-reverse; background: linear-gradient(255deg, var(--team-primary, #214f85), #101725 88%); }
+.score-logo, .score-logo svg { width: 46px; height: 46px; flex: 0 0 46px; display: block; }
+.score-team-name { min-width: 0; font-size: clamp(8px, .8vw, 12px); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; }
+.score strong { font-size: 30px; line-height: 1; }
+.clock {
+  position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;
+  gap: 5px; text-align: center; background: linear-gradient(180deg, #172b4d, #080d17);
+  border-left: 2px solid #53627a; border-right: 2px solid #53627a;
+}
+.down-distance { color: #f2d358; font-size: 10px; }
+.clock-details { display: flex; align-items: center; gap: 12px; }
+.clock-details span { color: #cbd4e4; font-size: 9px; }
+.clock strong { font-size: 18px; }
+.opening-controls { position: absolute; top: 16px; left: 16px; right: 16px; display: flex; justify-content: space-between; z-index: 2; }
+.game-action, .game-controls button {
+  min-height: 42px; padding: 0 14px; border: 3px solid #fff; border-radius: 5px;
+  background: #102b57; color: #fff; box-shadow: 0 4px 0 #343b49;
+  font-family: inherit; font-size: 10px; cursor: pointer;
+}
+.game-action:active, .game-controls button:active { transform: translateY(3px); box-shadow: 0 1px 0 #343b49; }
 .play-message { position:absolute; inset:0; margin:auto; width:max-content; height:max-content; background:#111; border:5px solid white; padding:22px 28px; box-shadow:0 8px 0 #777; z-index:5; }
-.game-controls { position:absolute; bottom:18px; left:50%; transform:translateX(-50%); display:flex; gap:12px; }
-.game-controls button { height:54px; padding:0 18px; border:4px solid white; border-radius:5px; background:var(--blue); color:white; box-shadow:0 6px 0 #333; }
+.game-controls { position:absolute; bottom:108px; left:50%; transform:translateX(-50%); display:flex; justify-content:center; flex-wrap:wrap; gap:8px; width:min(900px,96vw); z-index:2; }
 
 dialog { border:5px solid white; border-radius:8px; background:var(--blue); color:white; min-width:min(420px,90vw); text-align:center; padding:24px; box-shadow:0 10px 0 #333; }
 dialog::backdrop { background:rgba(0,0,0,.6); }
@@ -195,6 +215,16 @@ dialog select { display:block; margin:10px auto 0; padding:10px; }
   line-height: 1.15;
   overflow-wrap: anywhere;
 }
+.picker-team-mark {
+  width: 100%;
+  min-height: 58px;
+  display: grid;
+  place-items: center;
+  padding: 3px;
+  background: linear-gradient(135deg, var(--team-color, #073371), var(--team-secondary, #111));
+}
+.picker-team-mark svg { display: block; width: 60px; height: 54px; }
+.team-card .picker-name { text-shadow: 0 1px 2px #000; }
 .division-card .picker-logo { min-height: 92px; font-size: clamp(18px, 2.5vw, 34px); }
 .conference-card .picker-logo { min-height: 72px; font-size: clamp(13px, 1.7vw, 24px); }
 .picker-name { font-size: clamp(8px, .85vw, 12px); line-height: 1.4; text-align: center; }
@@ -220,10 +250,18 @@ dialog select { display:block; margin:10px auto 0; padding:10px; }
   .setup-footer { bottom:1%; }
   .square-btn { width:58px; height:58px; font-size:28px; border-width:3px; }
   #settings-btn { left:64px; }
-  .hud { grid-template-columns:1fr 120px 1fr; height:58px; font-size:10px; }
-  .score { padding:0 8px; gap:6px; }
-  .score strong { font-size:18px; }
-  .clock strong { font-size:14px; }
+  .hud { bottom:6px; height:62px; width:98vw; grid-template-columns:minmax(0,1fr) .9fr minmax(0,1fr); }
+  .score { padding:0 5px; gap:4px; }
+  .score-logo, .score-logo svg { width:30px; height:30px; flex-basis:30px; }
+  .score-team-name { font-size:6px; }
+  .score strong { font-size:19px; }
+  .down-distance { font-size:7px; }
+  .clock-details { gap:6px; }
+  .clock-details span { font-size:7px; }
+  .clock strong { font-size:13px; }
+  .opening-controls { top:8px; left:8px; right:8px; }
+  .game-action, .game-controls button { min-height:34px; padding:0 7px; font-size:7px; border-width:2px; }
+  .game-controls { bottom:76px; width:98vw; gap:5px; }
   .team-picker { padding-inline: 3vw; }
   .picker-header h1 { font-size: clamp(16px, 4vw, 26px); }
   .picker-header p { margin-bottom: 14px; }
@@ -231,6 +269,8 @@ dialog select { display:block; margin:10px auto 0; padding:10px; }
   .team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .picker-card { min-height: 72px; border-width: 3px; }
   .picker-logo { min-height: 40px; font-size: 12px; }
+  .picker-team-mark { min-height: 38px; }
+  .picker-team-mark svg { width: 42px; height: 36px; }
   .conference-card .picker-logo { min-height: 48px; }
   .division-card .picker-logo { min-height: 70px; font-size: 19px; }
   .picker-name { font-size: 7px; }

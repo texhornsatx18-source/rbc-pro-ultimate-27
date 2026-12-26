@@ -1,4 +1,4 @@
-const CACHE = "rbc27-v7";
+const CACHE = "rbc27-v9";
 const ASSETS = ["./","./index.html","./styles.css","./app.js","./conference-data.js","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install", event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS))));
 self.addEventListener("activate", event => event.waitUntil(
